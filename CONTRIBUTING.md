@@ -29,7 +29,7 @@
 
 ### 分支名
 
-`<type>/<issue>-<slug>` 或 `<type>/<slug>`
+`<type>/<issue>-<slug>` 或 `<type>/<slug>`；历史写法 `feature-<slug>` 也放行
 
 - type 取自上面的词表；
 - slug 全小写 kebab-case（字母数字，用 `-` 连接），2–50 个字符；
