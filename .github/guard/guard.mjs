@@ -24,7 +24,7 @@ const isBot = /\[bot\]$/i.test(actor)
 const TYPES = ['feat','fix','refactor','docs','chore','test','perf','build','ci','style','hotfix','revert'];
 const TYPES_RE = TYPES.join('|');
 const TITLE_RE = new RegExp(`^(${TYPES_RE})(\\([^)]+\\))?: .+`);
-const BRANCH_RE = new RegExp(`^(${TYPES_RE})/(?:\\d+-)?[a-z0-9]+(?:-[a-z0-9]+)*$`);
+const BRANCH_RE = new RegExp(`^(?:(${TYPES_RE})/(?:\\d+-)?[a-z0-9]+(?:-[a-z0-9]+)*|feature-[a-z0-9]+(?:-[a-z0-9]+)*)$`);
 // 长驻/集成分支是一次性的例外，不是随手命名，免检
 const LONG_LIVED = new Set(['main','master','dev','develop','development','staging','stage','release','production','prod','gh-pages','next']);
 
@@ -33,10 +33,10 @@ const problems = [];
 // 1) 分支名：head 分支必须 <type>/<slug>，杜绝随手命名
 let branchOk = true;
 if (headRef && !isBot && !LONG_LIVED.has(headRef) && !labels.includes('allow-branch-name')) {
-  const desc = headRef.split('/').slice(1).join('/'); // type/ 之后的部分
+  const desc = headRef.includes('/') ? headRef.split('/').slice(1).join('/') : headRef.replace(/^feature-/, ''); // type/ 之后的部分；feature-* 为历史兼容写法
   if (!BRANCH_RE.test(headRef)) {
     branchOk = false;
-    problems.push(`分支名不合规：${headRef}（应为 <type>/<slug>，type ∈ ${TYPES.join('/')}，slug 全小写 kebab，可带 issue 号前缀，如 feat/123-login-oauth）`);
+    problems.push(`分支名不合规：${headRef}（应为 <type>/<slug>，type ∈ ${TYPES.join('/')}，slug 全小写 kebab；历史 feature-<slug> 也允许，如 feat/123-login-oauth）`);
   } else if (desc.length < 2 || desc.length > 50) {
     branchOk = false;
     problems.push(`分支描述长度不合规：${headRef}（type/ 之后应为 2–50 个字符）`);
